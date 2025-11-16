@@ -9,9 +9,6 @@ app = FastAPI(
     version="1.0"
 )
 
-# -------------------------------------------------------------------
-# Modèle des données reçues du serveur Capteurs
-# -------------------------------------------------------------------
 class SensorIndicators(BaseModel):
     accel_x: float
     accel_y: float
@@ -36,31 +33,18 @@ class SensorIndicators(BaseModel):
 
     timestamp: str
 
-# -------------------------------------------------------------------
-# Fonction IA prédéfinie (mock)
-# -------------------------------------------------------------------
 def compute_risk_score(data: SensorIndicators) -> float:
-    """
-    Prototype d’un modèle IA :
-    Ici juste un exemple simplifié, sans traitement réel.
-    """
     score = (
         data.eye_closure_rate * 0.4 +
         data.yawn_frequency * 0.3 +
         data.distraction_level * 0.3
     )
 
-    # Ajout d’un effet vitesse + proximité d'obstacle
     score += data.speed * 0.01
     if data.proximity_distance < 1.0:
-        score += 0.5   # danger immédiat
-
-    # Score final limité entre 0 et 1
+        score += 0.5  
     return round(min(score, 1.0), 3)
 
-# -------------------------------------------------------------------
-# Endpoint : reçoit les indicateurs et renvoie score AI
-# -------------------------------------------------------------------
 @app.post("/ai_process")
 def ai_process(data: SensorIndicators):
     risk_score = compute_risk_score(data)
